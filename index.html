@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Catálogo Bia Araújo — encontre sua próxima peça favorita.">
+  <title>Bia Araújo | Catálogo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="catalog-images.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><a href="#inicio" class="wordmark" id="inicio">Bia Araújo</a></header>
+  <main class="shell">
+    <section class="controls" aria-label="Filtros do catálogo">
+      <label class="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="search" type="search" placeholder="Buscar por referência ou peça (ex: 010SH5911, Saia)" autocomplete="off"></label>
+      <div class="select-row">
+        <label class="selectbox"><span class="sr-only">Filtrar por tamanho</span><select id="size"><option value="">Todos os tamanhos</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></label>
+        <label class="selectbox"><span class="sr-only">Ordenar peças</span><select id="sort"><option value="recent">Mais recentes</option><option value="name">Nome A–Z</option><option value="price-up">Menor preço</option><option value="price-down">Maior preço</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></label>
+      </div>
+      <div class="pills" aria-label="Marcas"><button class="pill active" data-brand="">Todas</button><button class="pill" data-brand="Miss Nina">Miss Nina</button><button class="pill" data-brand="Opose">Opose</button></div>
+      <div class="pills categories" aria-label="Categorias"><button class="pill active" data-category="">Todos</button><button class="pill" data-category="Shorts">Shorts</button><button class="pill" data-category="Calças">Calças</button><button class="pill" data-category="Diversos">Diversos</button></div>
+      <div class="results"><span id="result-count">95 peças</span><button id="clear" class="clear hidden">Limpar filtros</button></div>
+    </section>
+    <section id="catalog" class="catalog" aria-live="polite"></section>
+    <div id="empty" class="empty hidden"><span>♡</span><strong>Nenhuma peça encontrada</strong><p>Tente mudar a busca ou os filtros.</p></div>
+    <button id="load-more" class="load-more">Carregar mais peças</button>
+  </main>
+  <footer class="footer"><span>Bia Araújo</span><small>Moda para vestir seus melhores momentos</small></footer>
+  <dialog id="product-dialog" class="product-dialog"><button class="close-dialog" aria-label="Fechar">×</button><div class="dialog-photo"><img id="dialog-img" alt=""><button class="photo-arrow prev" aria-label="Foto anterior">‹</button><button class="photo-arrow next" aria-label="Próxima foto">›</button><span id="photo-count" class="photo-count"></span></div><div class="dialog-info"><span id="dialog-brand" class="brand"></span><h2 id="dialog-name"></h2><span id="dialog-ref" class="reference"></span><strong id="dialog-price" class="dialog-price"></strong><div class="dialog-sizes"><span>Tamanhos disponíveis</span><div id="dialog-size-list"></div></div><a id="dialog-buy" class="buy-button" target="_blank" rel="noopener">Pedir pelo WhatsApp <span>↗</span></a></div></dialog>
+</body>
+</html>
