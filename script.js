@@ -66,7 +66,7 @@ function filteredProducts(){
   return rows;
 }
 function card(product){
-  const image = product.images.length ? `<img src="${product.images[0]}" alt="${product.name}" loading="eager" data-photo-index="0"><span class="photo-number">1/${product.images.length}</span>` : '<span class="no-photo">Foto indisponível</span>';
+  const image = product.images.length ? `<img src="${product.images[0]}" alt="${product.name}" loading="eager" data-photo-index="0"><span class="discount-badge">20%OFF</span><span class="photo-number">1/${product.images.length}</span>` : '<span class="no-photo">Foto indisponível</span>';
   return `<article class="card"><button class="photo-button" data-open="${product.id}" aria-label="Ver fotos de ${product.name}">${image}</button><div class="card-body"><span class="brand">${product.brand}</span><span class="category-tag">${product.category}</span><h2>${product.name}</h2>${product.reference?`<span class="reference">Ref. ${product.reference}</span>`:''}<div class="price-details">${priceDetails(product.price)}</div><div class="size-label">Tam.:</div><div class="sizes">${product.sizes.map(size=>`<button class="size-chip ${(product.selectedSize||product.sizes[0])===size?'selected':''}" data-size="${product.id}" data-value="${size}" aria-pressed="${(product.selectedSize||product.sizes[0])===size}">${size}</button>`).join('')}</div><a class="card-buy" data-buy="${product.id}" href="${whatsapp(product)}" target="_blank" rel="noopener"><span>Comprar</span><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></article>`;
 }
 function render(){

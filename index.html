@@ -14,8 +14,12 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="topbar-promo">Todo site com 20% de desconto | <strong id="promo-countdown" class="promo-countdown">15:00</strong></div><header class="topbar"><div class="topbar-inner"><a href="#inicio" class="wordmark" id="inicio">Bia Araujo</a></div></header>
-  <main class="shell">
+  <div class="topbar-promo">Todo site com 20% de desconto | <strong id="promo-countdown" class="promo-countdown">15:00</strong></div>
+  <section class="hero-banner" aria-label="Destaques e entregas">
+    <div class="hero-video" aria-hidden="true"><iframe src="https://www.youtube-nocookie.com/embed/1-sevExBIyI?autoplay=1&mute=1&loop=1&playlist=1-sevExBIyI&start=1166&controls=0&rel=0&modestbranding=1&playsinline=1" title="Vídeo de moda Miss Nina e Oposé" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe></div>
+    <div class="hero-shade"></div>
+    <div class="hero-content"><span class="hero-eyebrow">Bia Araújo apresenta</span><h1>Peças para você brilhar</h1><p>Os melhores looks de <strong>Miss Nina</strong> e <strong>Oposé</strong>.</p><p class="hero-delivery">Entrega sem taxa em <strong>São João de Pirabas, Salinópolis e Santarém Novo</strong>.</p><a class="hero-cta" href="#catalog">Explore a coleção <span aria-hidden="true">↓</span></a></div>
+  </section>  <main class="shell">
     <section class="controls" aria-label="Filtros do catálogo">
       <label class="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="search" type="search" placeholder="Buscar por referência ou peça (ex: 010SH5911, Saia)" autocomplete="off"></label>
       <div class="select-row">
@@ -29,7 +33,7 @@
     <section id="catalog" class="catalog" aria-live="polite"></section>
     <div id="empty" class="empty hidden"><span>♡</span><strong>Nenhuma peça encontrada</strong><p>Tente mudar a busca ou os filtros.</p></div>
   </main>
-  <footer class="footer"><span>Bia Araujo</span><small>Moda para vestir seus melhores momentos</small><a class="instagram-link" href="https://www.instagram.com/beatrizaraujo.e/" target="_blank" rel="noopener noreferrer">Instagram: @beatrizaraujo.e</a><small class="developer-credit">Desenvolvido por Janderson Melo | Contador</small></footer>
+  <footer class="footer"><small>Moda para vestir seus melhores momentos</small><a class="instagram-link" href="https://www.instagram.com/beatrizaraujo.e/" target="_blank" rel="noopener noreferrer">Instagram: @beatrizaraujo.e</a><small class="developer-credit">Desenvolvido por Janderson Melo | Contador</small></footer>
   <dialog id="promo-dialog" class="promo-dialog" aria-labelledby="promo-title"><button class="promo-close" type="button" aria-label="Fechar aviso">×</button><span class="promo-kicker">Oferta especial</span><h2 id="promo-title">Todo o site com 20% de desconto</h2><p>Aproveite até hoje, <strong id="promo-date"></strong>.</p><button class="promo-continue" type="button">Ver produtos</button></dialog>
   <dialog id="product-dialog" class="product-dialog"><button class="close-dialog" aria-label="Fechar">×</button><div class="dialog-photo"><img id="dialog-img" alt=""><button class="photo-arrow prev" aria-label="Foto anterior">‹</button><button class="photo-arrow next" aria-label="Próxima foto">›</button><span id="photo-count" class="photo-count"></span></div><div class="dialog-info"><span id="dialog-brand" class="brand"></span><h2 id="dialog-name"></h2><span id="dialog-ref" class="reference"></span><strong id="dialog-price" class="dialog-price"></strong><div class="dialog-sizes"><span>Tamanhos disponíveis</span><div id="dialog-size-list"></div></div><a id="dialog-buy" class="buy-button" target="_blank" rel="noopener">Pedir pelo WhatsApp <span>↗</span></a></div></dialog>
 </body>
