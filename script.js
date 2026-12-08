@@ -1,4 +1,4 @@
-﻿const names = [
+const names = [
   'Short - 010SH5911','Short - 030SH0927 1','Short - 030SH0922','Short zigzag - 030SH0925','Bermuda - 030SH0933','Short c/elastano - 010SH5817','Short hot pants c/cinto - 010SH5867','Short hot pants c/cinto - 010SH5846','Short c/ elastano (nn acompanha o cinto) - 010SH5839','Short e bermuda 2x1 - 010SH5890','Short Hotpants - 010SH5855','Short hot pants c/cinto - 010SH5852','Bermuda Sarja - 030SH0932','Calça Barrel - 010CL5912','Calça Wid Leg - 010CL5937','Calça Wid Leg - 010CL5902','Calça skinny - 010CL5941','Short hotpants - 010SH5907','Short Hug - 010SH5799','Bermuda meia coxa - 010SH5868','Bermuda c/cinto - 010SH5883','Bermuda meia coxa c/cinto - 010SH5920','SHORT HUG COM ELASTANO - 010SH5945','CALÇA WIDE LEG - 010CL5937','CALÇA COM BRILHO - 010CL5993','SHORT DEGRADE - 030SH0937','CALÇA WIDE LEG - 030CL0949','CALÇA BORDADA - 030CL0851','SHORT COM LENÇO - 010SH5928','SHORT COM CINTO - 010SH5901','SHORT COM ELASTANO - 010SH5864','Calça black - 010CL5724','Micro short - 010SH5967','Micro short - 010SH5946','Short - 010SH5895','Calça Balloon - 010CL5884','Short hot pants c/cinto - 010SH5870','Calça Barrel - 010CL5914','Calça Skinny - 010CL5876','Bermuda Jeans - 010SH5915','Calça Wid Leg Dirty - 010CL5893','Short hot pants c/cinto - 010SH5878','Calça Ballon Black - 010CL5938','Calça Wid Leg retrô - 010CL5898','Calça Ballon - 010CL5892','Micro short - 010SH5859','Calça Skinny - 010CL5891','Calça Reta Black - 010CL5919','Calça ballon - 010CL5824','Bermuda c/cinto - 010SH5904','Bermuda Blue black c/cinto - 010SH5905','Calça Wid Leg com renda lateral - 010CL5979','Calça Wid Leg Brilho - 010CL5933','Calça reta 2 em 1 - 010CL5934','Calça Baggy - 010CL5914','Calça Oposé cós assimétrico - 030CL0944','Bermuda meia coxa - 010SH5853','Calça Wid Leg - 010CL5948','Short Hot pants - 010SH5908','Calça Skinny - 010CL5837','Jorts camuflado - 010SH5978','Short hot pants c/ cinto - 010SH5871','Calça Wid leg MN - 010SH5937','Short hot pants c/cinto - 010SH5982','Short hot pants c/cinto - 010SH5888','Short c/elastano - 010SH5865','Short hot pants - 010SH5862','Bermuda meia coxa - 010SH5932','Short hot pants c/cinto - 010SH5955','Wid leg Blue black - 010CL5931','Calça Pantalona Blue black - 010CL5954','Short hot pants c/cinto - 010SH5939','Micro short Listrado azul - 010SH6031','Calça Barrel - 010CL5912','Short hot pants c/cinto - 010SH5942','Bermuda meia coxa Black - 010SH5847','Short hot pants c/cinto - 010SH5910','Short hot pants c/cinto - 010SH5924','Short hot pants c/cinto - 010SH5950','Short hot pants c/cinto - 010SH5918','Short Glam - 010SH5908','Short hot pants c/cinto - 010SH5906','Micro short camuflado - 010SH5977','Short hot pants c/lenço - 010SH5869','Short floral - 010SH5857','CALÇA WID LEG JEANS - 010CL5894','CALÇA BAGGY - 010CL5881','CALÇA BALLOON ROSA - 010CL5926','CALÇA PANTALONA - 010CL5903','CALÇA BOOT CUT C/ELASTANO - 010CL5816','CALÇA WID LEG BLACK - 010CL5902','CALÇA PANTALONA - 010CL5797','SHORT LINHO - 010SH5575'
 ];
 
@@ -37,6 +37,9 @@ let currentProduct = null;
 let imageIndex = 0;
 
 const priceText = value => value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const oldPrice = value => Math.round(value * 1.2 * 100) / 100;
+const savings = value => oldPrice(value) - value;
+const priceDetails = value => `<span class="old-price">${priceText(oldPrice(value))}</span><strong class="price">${priceText(value)}</strong><small class="savings">Você economiza ${priceText(savings(value))}</small>`;
 const whatsapp = product => `https://wa.me/5591984915067?text=${encodeURIComponent(`Bia! Quero o (a) ${product.name}${product.reference ? ` (Ref. ${product.reference})` : ''}, de tamanho ${product.selectedSize || product.sizes[0]}`)}`;
 
 function populateSizes(){
@@ -54,7 +57,7 @@ function filteredProducts(){
 }
 function card(product){
   const image = product.images.length ? `<img src="${product.images[0]}" alt="${product.name}" loading="eager" data-photo-index="0"><span class="photo-number">1/${product.images.length}</span>` : '<span class="no-photo">Foto indisponível</span>';
-  return `<article class="card"><button class="photo-button" data-open="${product.id}" aria-label="Ver fotos de ${product.name}">${image}</button><div class="card-body"><span class="brand">${product.brand}</span><span class="category-tag">${product.category}</span><h2>${product.name}</h2>${product.reference?`<span class="reference">Ref. ${product.reference}</span>`:''}<strong class="price">${priceText(product.price)}</strong><div class="size-label">Tam.:</div><div class="sizes">${product.sizes.map(size=>`<button class="size-chip ${(product.selectedSize||product.sizes[0])===size?'selected':''}" data-size="${product.id}" data-value="${size}" aria-pressed="${(product.selectedSize||product.sizes[0])===size}">${size}</button>`).join('')}</div><a class="card-buy" data-buy="${product.id}" href="${whatsapp(product)}" target="_blank" rel="noopener"><span>Comprar</span><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></article>`;
+  return `<article class="card"><button class="photo-button" data-open="${product.id}" aria-label="Ver fotos de ${product.name}">${image}</button><div class="card-body"><span class="brand">${product.brand}</span><span class="category-tag">${product.category}</span><h2>${product.name}</h2>${product.reference?`<span class="reference">Ref. ${product.reference}</span>`:''}<div class="price-details">${priceDetails(product.price)}</div><div class="size-label">Tam.:</div><div class="sizes">${product.sizes.map(size=>`<button class="size-chip ${(product.selectedSize||product.sizes[0])===size?'selected':''}" data-size="${product.id}" data-value="${size}" aria-pressed="${(product.selectedSize||product.sizes[0])===size}">${size}</button>`).join('')}</div><a class="card-buy" data-buy="${product.id}" href="${whatsapp(product)}" target="_blank" rel="noopener"><span>Comprar</span><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></article>`;
 }
 function render(){
   const rows = filteredProducts();
@@ -74,7 +77,7 @@ function openProduct(product){
   document.querySelector('#dialog-brand').textContent=product.brand;
   document.querySelector('#dialog-name').textContent=product.name;
   document.querySelector('#dialog-ref').textContent=`${product.reference ? `Ref. ${product.reference} · ` : ''}${product.category}`;
-  document.querySelector('#dialog-price').textContent=priceText(product.price);
+  document.querySelector('#dialog-price').innerHTML=priceDetails(product.price);
   document.querySelector('#dialog-size-list').innerHTML=product.sizes.map(size=>`<button data-dialog-size="${size}" class="${(product.selectedSize||product.sizes[0])===size?'selected':''}">${size}</button>`).join('');
   product.selectedSize ||= product.sizes[0];
   document.querySelector('#dialog-buy').href=whatsapp(product);
@@ -131,3 +134,17 @@ document.querySelector('.photo-arrow.next').addEventListener('click',()=>{imageI
 loadMore.addEventListener('click',()=>{visibleCount=Infinity;render()});
 clearButton.addEventListener('click',()=>{searchInput.value='';sizeSelect.value='';selectedSize='';selectedBrand='';selectedCategory='';document.querySelectorAll('[data-brand],[data-category]').forEach(button=>button.classList.toggle('active',button.dataset.brand===''||button.dataset.category===''));visibleCount=Infinity;render()});
 populateSizes();render();
+const promoDialog=document.querySelector('#promo-dialog');
+const today=new Date();
+const todayText=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'long',year:'numeric'}).format(today);
+document.querySelector('#promo-date').textContent=todayText;
+const countdownKey=`bia-promo-deadline-${today.toLocaleDateString('pt-BR')}`;
+let promoDeadline=Number(sessionStorage.getItem(countdownKey));
+if(!promoDeadline){promoDeadline=Date.now()+15*60*1000;sessionStorage.setItem(countdownKey,String(promoDeadline));}
+const countdown=document.querySelector('#promo-countdown');
+const updateCountdown=()=>{const remaining=Math.max(0,promoDeadline-Date.now());const minutes=String(Math.floor(remaining/60000)).padStart(2,'0');const seconds=String(Math.floor((remaining%60000)/1000)).padStart(2,'0');countdown.textContent=`${minutes}:${seconds}`;};
+updateCountdown();
+setInterval(updateCountdown,1000);
+document.querySelector('.promo-close').addEventListener('click',()=>promoDialog.close());
+document.querySelector('.promo-continue').addEventListener('click',()=>promoDialog.close());
+promoDialog.showModal();
