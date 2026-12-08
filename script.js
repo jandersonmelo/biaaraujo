@@ -27,12 +27,13 @@ const sortSelect = document.querySelector('#sort');
 const count = document.querySelector('#result-count');
 const empty = document.querySelector('#empty');
 const clearButton = document.querySelector('#clear');
-const loadMore = document.querySelector('#load-more');
+
 const dialog = document.querySelector('#product-dialog');
 let selectedBrand = '';
 let selectedCategory = '';
 let selectedSize = '';
-let visibleCount = Infinity;
+let visibleCount = 0;
+const batchSize = calculateBatchSize();
 let currentProduct = null;
 let imageIndex = 0;
 
@@ -42,6 +43,15 @@ const savings = value => oldPrice(value) - value;
 const priceDetails = value => `<span class="old-price">${priceText(oldPrice(value))}</span><strong class="price">${priceText(value)}</strong><small class="savings">Você economiza ${priceText(savings(value))}</small>`;
 const whatsapp = product => `https://wa.me/5591984915067?text=${encodeURIComponent(`Bia! Quero o (a) ${product.name}${product.reference ? ` (Ref. ${product.reference})` : ''}, de tamanho ${product.selectedSize || product.sizes[0]}`)}`;
 
+function calculateBatchSize(){
+  const columns=window.innerWidth<=660?2:window.innerWidth<=980?3:4;
+  const horizontalPadding=window.innerWidth<=660?32:window.innerWidth<=980?48:72;
+  const gap=window.innerWidth<=660?10:18;
+  const cardWidth=(Math.min(window.innerWidth,1320)-horizontalPadding-gap*(columns-1))/columns;
+  const cardHeight=cardWidth/0.79+180;
+  const rowGap=window.innerWidth<=660?15:28;
+  return columns*Math.max(1,Math.ceil(window.innerHeight*1.5/(cardHeight+rowGap)));
+}
 function populateSizes(){
   const sizes = [...new Set(products.flatMap(product => product.sizes))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
   sizeSelect.innerHTML = '<option value="">Todos os tamanhos</option>' + sizes.map(size=>`<option value="${size}">${size}</option>`).join('');
@@ -65,10 +75,15 @@ function render(){
   catalog.innerHTML = rows.slice(0,visibleCount).map(card).join('');
   empty.classList.toggle('hidden',rows.length>0);
   catalog.classList.toggle('hidden',rows.length===0);
-  loadMore.classList.toggle('hidden',rows.length<=visibleCount);
   clearButton.classList.toggle('hidden',!searchInput.value && !selectedBrand && !selectedCategory && !selectedSize);
 }
-function updateBuyLink(product){
+function loadNextBatch(){
+  const rows=filteredProducts();
+  if(visibleCount>=rows.length)return;
+  const nextRows=rows.slice(visibleCount,visibleCount+batchSize);
+  catalog.insertAdjacentHTML('beforeend',nextRows.map(card).join(''));
+  visibleCount+=nextRows.length;
+}function updateBuyLink(product){
   const links = document.querySelectorAll(`[data-buy="${product.id}"]`);
   links.forEach(link=>link.href=whatsapp(product));
 }
@@ -110,11 +125,11 @@ document.querySelector('#dialog-img').addEventListener('error',()=>{
   document.querySelector('#dialog-img').style.visibility='hidden';
   document.querySelector('#photo-count').textContent='Foto indisponível';
 });
-searchInput.addEventListener('input',()=>{visibleCount=Infinity;render()});
-sizeSelect.addEventListener('change',()=>{selectedSize=sizeSelect.value;visibleCount=Infinity;render()});
-sortSelect.addEventListener('change',()=>{visibleCount=Infinity;render()});
-document.querySelectorAll('[data-brand]').forEach(button=>button.addEventListener('click',()=>{selectedBrand=button.dataset.brand;document.querySelectorAll('[data-brand]').forEach(item=>item.classList.toggle('active',item===button));visibleCount=Infinity;render()}));
-document.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{selectedCategory=button.dataset.category;document.querySelectorAll('[data-category]').forEach(item=>item.classList.toggle('active',item===button));visibleCount=Infinity;render()}));
+searchInput.addEventListener('input',()=>{visibleCount=batchSize;render()});
+sizeSelect.addEventListener('change',()=>{selectedSize=sizeSelect.value;visibleCount=batchSize;render()});
+sortSelect.addEventListener('change',()=>{visibleCount=batchSize;render()});
+document.querySelectorAll('[data-brand]').forEach(button=>button.addEventListener('click',()=>{selectedBrand=button.dataset.brand;document.querySelectorAll('[data-brand]').forEach(item=>item.classList.toggle('active',item===button));visibleCount=batchSize;render()}));
+document.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{selectedCategory=button.dataset.category;document.querySelectorAll('[data-category]').forEach(item=>item.classList.toggle('active',item===button));visibleCount=batchSize;render()}));
 catalog.addEventListener('click',event=>{
   const photo=event.target.closest('[data-open]');
   const size=event.target.closest('[data-size]');
@@ -131,9 +146,8 @@ document.querySelector('.close-dialog').addEventListener('click',()=>dialog.clos
 dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
 document.querySelector('.photo-arrow.prev').addEventListener('click',()=>{imageIndex=(imageIndex+currentProduct.images.length-1)%currentProduct.images.length;updateDialogImage()});
 document.querySelector('.photo-arrow.next').addEventListener('click',()=>{imageIndex=(imageIndex+1)%currentProduct.images.length;updateDialogImage()});
-loadMore.addEventListener('click',()=>{visibleCount=Infinity;render()});
-clearButton.addEventListener('click',()=>{searchInput.value='';sizeSelect.value='';selectedSize='';selectedBrand='';selectedCategory='';document.querySelectorAll('[data-brand],[data-category]').forEach(button=>button.classList.toggle('active',button.dataset.brand===''||button.dataset.category===''));visibleCount=Infinity;render()});
-populateSizes();render();
+clearButton.addEventListener('click',()=>{searchInput.value='';sizeSelect.value='';selectedSize='';selectedBrand='';selectedCategory='';document.querySelectorAll('[data-brand],[data-category]').forEach(button=>button.classList.toggle('active',button.dataset.brand===''||button.dataset.category===''));visibleCount=batchSize;render()});
+visibleCount=batchSize;populateSizes();render();
 const promoDialog=document.querySelector('#promo-dialog');
 const today=new Date();
 const todayText=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'long',year:'numeric'}).format(today);
@@ -148,3 +162,17 @@ setInterval(updateCountdown,1000);
 document.querySelector('.promo-close').addEventListener('click',()=>promoDialog.close());
 document.querySelector('.promo-continue').addEventListener('click',()=>promoDialog.close());
 promoDialog.showModal();
+
+let scrollLoadPending=false;
+let prefetchedOnFirstScroll=false;
+window.addEventListener('scroll',()=>{
+  if(scrollLoadPending)return;
+  scrollLoadPending=true;
+  requestAnimationFrame(()=>{
+    scrollLoadPending=false;
+    const firstScroll=!prefetchedOnFirstScroll;
+    if(firstScroll)prefetchedOnFirstScroll=true;
+    const nearBottom=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-window.innerHeight*0.5;
+    if(firstScroll||nearBottom)loadNextBatch();
+  });
+},{passive:true});
